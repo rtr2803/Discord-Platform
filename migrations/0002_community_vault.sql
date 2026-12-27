@@ -1,0 +1,14 @@
+CREATE TABLE posts(id TEXT PRIMARY KEY,author TEXT NOT NULL REFERENCES users ON DELETE CASCADE,title TEXT NOT NULL,body TEXT NOT NULL,category TEXT NOT NULL,tags TEXT NOT NULL DEFAULT '',pinned INTEGER NOT NULL DEFAULT 0,hidden INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX feed_order ON posts(hidden,pinned DESC,created_at DESC);
+CREATE TABLE comments(id TEXT PRIMARY KEY,post_id TEXT NOT NULL REFERENCES posts ON DELETE CASCADE,author TEXT NOT NULL REFERENCES users ON DELETE CASCADE,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX post_replies ON comments(post_id,created_at);
+CREATE TABLE notifications(id INTEGER PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE,title TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX inbox ON notifications(user_id,id DESC);
+CREATE TABLE resource_categories(name TEXT PRIMARY KEY);
+INSERT INTO resource_categories VALUES('Research'),('Education'),('Templates'),('Playbooks');
+CREATE TABLE resource_metadata(id TEXT PRIMARY KEY,title TEXT NOT NULL,description TEXT NOT NULL,category TEXT NOT NULL REFERENCES resource_categories(name),kind TEXT NOT NULL,body TEXT NOT NULL DEFAULT '',object_key TEXT,mime TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE resource_permissions(resource_id TEXT REFERENCES resource_metadata ON DELETE CASCADE,role TEXT NOT NULL,PRIMARY KEY(resource_id,role));
+CREATE TABLE resource_download_requests(id TEXT PRIMARY KEY,resource_id TEXT NOT NULL REFERENCES resource_metadata ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),expires INTEGER NOT NULL DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(resource_id,user_id));
+CREATE INDEX pending_downloads ON resource_download_requests(status,created_at);
+CREATE TABLE resource_access_logs(id INTEGER PRIMARY KEY,user_id TEXT REFERENCES users ON DELETE SET NULL,resource_id TEXT NOT NULL,action TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX access_time ON resource_access_logs(created_at);
