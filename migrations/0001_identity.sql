@@ -1,0 +1,11 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE users(id TEXT PRIMARY KEY,name TEXT NOT NULL,avatar TEXT,role TEXT NOT NULL DEFAULT 'member' CHECK(role IN ('administrator','moderator','mentor','member')),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE discord_memberships(user_id TEXT PRIMARY KEY REFERENCES users ON DELETE CASCADE,guild TEXT NOT NULL,verified_at INTEGER NOT NULL);
+CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE,csrf TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE INDEX session_expiry ON sessions(expires);
+CREATE TABLE oauth_states(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL);
+CREATE TABLE rate_windows(key TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE audit_logs(id INTEGER PRIMARY KEY,actor TEXT,action TEXT NOT NULL,object_id TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX audit_time ON audit_logs(created_at);
+CREATE TABLE announcements(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE admin_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);

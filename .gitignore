@@ -1,0 +1,17 @@
+node_modules/
+.arena/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars*
+dist/
+test-results/
+playwright-report/
+*.sqlite*
+__pycache__/
+wrangler.deploy.json
+.venv/
+build/
+connector/*.spec
+*.ophanim

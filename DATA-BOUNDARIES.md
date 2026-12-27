@@ -1,0 +1,11 @@
+# Data boundaries
+
+**Cloud allowlist:** Discord identity and guild roles; community posts, comments and notifications; educational resource descriptors, permissions and access receipts; official macro releases, public market snapshots and sources; competition answers and verified points; EVA market-group enum, quota/ledger and generated shared research; admin configuration and audit metadata.
+
+**Never send to OPHANIM, AI, remote logs, analytics or object storage:** personal account identifiers, orders, deals, positions, trade groups, screenshots/files, private strategies, notes, tags, reviews, local statistics, risk calculations, prop challenge data, backups, passphrases, encryption keys, broker credentials or connector tokens. No analytics SDK, error reporter, remote fonts, cloud journal endpoint, background synchronization, or screenshot upload.
+
+Trading tools run in a separate static document. The local client cannot import the cloud API. Network policy allows only the explicitly paired 127.0.0.1 connector. Encrypted exports are user-initiated file downloads. Sending intentionally authored community content is separate: do not paste a private report into a post. A general text field cannot reliably identify financial information. Competition points never derive from journal PnL.
+
+**Allowed local transfer:** the paired browser may send only its one-time pairing code, local session header and history window / position-read flag to `http://127.0.0.1:8765`; MT5 records flow back into the browser on that device. No token or terminal record is sent to the app origin. Public static device assets can be loaded from the hosting origin and cached offline. The service worker has an exact build-generated list; it does not cache `/api`, third-party URLs, or pairing traffic.
+
+Tests: `tests/boundaries.test.ts` checks cloud schema and rejected unknown payloads; `tests/browser/privacy.spec.ts` exercises encrypted notes/screenshots, backup and offline restore while observing requests; `tests/journal.test.ts` inspects ciphertext storage and authenticated restoration. These are regressions against implemented paths, not a guarantee about arbitrary extensions, modified builds, or intentional user disclosure.

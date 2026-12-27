@@ -1,0 +1,51 @@
+{
+  "name": "ophanim-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "test:connector": "python -m unittest discover -s connector -p 'test_*.py'",
+    "worker:local": "wrangler dev --local",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "check:deploy": "wrangler deploy --dry-run",
+    "predev": "npm run build",
+    "test:edge": "wrangler deploy --dry-run --outdir .arena/worker && tsx --test tests/edge/*.test.ts",
+    "format": "prettier --write src server dev scripts tests *.ts *.md *.json *.jsonc *.html",
+    "format:check": "prettier --check src server dev scripts tests *.ts *.md *.json *.jsonc *.html"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "idb": "^8.0.4",
+    "lucide-react": "^0.468.0",
+    "papaparse": "^5.7.2",
+    "parse5": "^8.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "fake-indexeddb": "^6.2.9",
+    "miniflare": "^5.20261217.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vite": "^7.3.8",
+    "wrangler": "^4.177.0"
+  }
+}

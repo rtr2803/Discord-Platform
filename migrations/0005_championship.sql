@@ -1,0 +1,7 @@
+CREATE TABLE competitions(id TEXT PRIMARY KEY,title TEXT NOT NULL,description TEXT NOT NULL,opens TEXT NOT NULL,closes TEXT NOT NULL,published INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE competition_participants(competition_id TEXT REFERENCES competitions ON DELETE CASCADE,user_id TEXT REFERENCES users ON DELETE CASCADE,clan TEXT NOT NULL DEFAULT '',PRIMARY KEY(competition_id,user_id));
+CREATE TABLE competition_questions(id TEXT PRIMARY KEY,competition_id TEXT NOT NULL REFERENCES competitions ON DELETE CASCADE,day INTEGER NOT NULL CHECK(day BETWEEN 1 AND 5),prompt TEXT NOT NULL,points INTEGER NOT NULL CHECK(points BETWEEN 1 AND 1000));
+CREATE INDEX challenge_days ON competition_questions(competition_id,day);
+CREATE TABLE competition_submissions(id TEXT PRIMARY KEY,question_id TEXT NOT NULL REFERENCES competition_questions ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE,answer TEXT NOT NULL,awarded INTEGER,review_note TEXT,dispute TEXT,submitted_at TEXT NOT NULL,UNIQUE(question_id,user_id));
+CREATE INDEX submission_review ON competition_submissions(question_id,awarded);
+CREATE VIEW leaderboard_scores AS SELECT s.user_id,s.id,s.awarded AS points,s.submitted_at,c.id AS season,COALESCE(cp.clan,'') AS clan FROM competition_submissions s JOIN competition_questions q ON q.id=s.question_id JOIN competitions c ON c.id=q.competition_id LEFT JOIN competition_participants cp ON cp.user_id=s.user_id AND cp.competition_id=c.id WHERE c.published=1 AND s.awarded IS NOT NULL;

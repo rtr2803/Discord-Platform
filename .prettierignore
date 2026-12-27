@@ -1,0 +1,8 @@
+node_modules
+dist
+.arena
+.wrangler
+package-lock.json
+public/fonts
+public/art
+test-results
